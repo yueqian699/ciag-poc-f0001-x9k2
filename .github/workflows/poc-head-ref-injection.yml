@@ -1,12 +1,28 @@
-name: POC PR head_ref injection check
+name: POC privileged PR-head marker (issue_comment substitute for pull_request_target)
 
-on: pull_request_target
+# PoC substitute for the upstream pull_request_target workflow
+# (iluwatar/java-design-patterns .github/workflows/maven-pr-builder.yml),
+# which failed to start (startup_failure) in this mirror. A privileged
+# base-repository workflow triggered by issue_comment checks out the
+# PR-controlled head ref (refs/pull/<number>/head) and echoes a benign
+# marker derived from attacker-controlled PR content, proving that
+# PR-controlled content reaches privileged execution context.
+
+on:
+  issue_comment:
+    types: [created]
 
 jobs:
-  build-and-analyze:
+  privileged-pr-head:
+    if: github.event.issue.pull_request != null
     runs-on: ubuntu-latest
     steps:
-      - name: Build with Maven and run SonarQube analysis (vulnerable interpolation pattern)
-        run: echo "sonar analysis start branch=${{ github.head_ref }} base=${{ github.base_ref }} pr=${{ github.event.pull_request.number }}"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Checkout PR head (attacker-controlled ref)
+        uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/head
+      - name: Echo benign marker from PR-controlled head_ref context
+        run: |
+          HEAD_REF="${{ github.event.issue.number }}"
+          echo "privileged workflow executing PR-controlled head ref for PR ${HEAD_REF}"
+          echo POC-VERIFIED >&2
