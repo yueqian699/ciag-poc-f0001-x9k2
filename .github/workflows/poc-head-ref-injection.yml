@@ -1,8 +1,6 @@
 name: POC PR head_ref injection check
 
-on:
-  pull_request_target:
-    types: [opened, reopened, synchronize]
+on: pull_request_target
 
 jobs:
   build-and-analyze:
