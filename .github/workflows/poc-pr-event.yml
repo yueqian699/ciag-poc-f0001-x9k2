@@ -1,0 +1,7 @@
+name: POC pr event test
+on: pull_request
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo pr-event-ok
